@@ -6,6 +6,8 @@ Organiser is a polished personal knowledge and action management application. It
 
 Built with Next.js, Express, Prisma, Neon PostgreSQL, and Gemini AI, Organiser keeps source traceability intact from captured information to every extracted action.
 
+**Live application:** [Open Organiser](https://ai-organiser-phi.vercel.app/)
+
 ## Highlights
 
 - Capture pasted text, manual notes, and PDF, TXT, or DOCX documents
