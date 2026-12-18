@@ -45,7 +45,6 @@ Built with Next.js, Express, Prisma, Neon PostgreSQL, and Gemini AI, Organiser k
 - **API:** Express 5, Node.js, TypeScript, Zod, Helmet and Multer.
 - **Data:** PostgreSQL on Neon, accessed through Prisma ORM.
 - **AI:** Gemini 3.5 Flash Lite via Google's `@google/genai` Node SDK. The service is isolated in `server/src/services/ai.service.ts`; an environment variable can select a compatible Gemini model. Flash Lite is a cost/latency-conscious choice for extraction and JSON-formatted responses. The service still applies application-side Zod validation; model JSON mode is not treated as a trust boundary.
-- **Deployment direction:** Deploy `client` to Vercel and the persistent Express service to a Node host such as Render or Railway. Set the client API URL and server CORS origin for the deployed domains. Neon supplies PostgreSQL. Vercel is not the recommended host for this standalone long-running Express process without adapting it to serverless functions.
 
 ### Information flow
 
@@ -84,7 +83,7 @@ Requirements: Node.js 20+, npm, a Neon PostgreSQL database, and a Gemini API key
    ```
 
 5. Start both apps from the repository root with `npm run dev`, or start `server` and `client` separately.
-6. Open `http://localhost:3001` if port 3000 is occupied, or `http://localhost:3000` for the default Next.js port. The API health check is at `http://localhost:4000/api/health`. On deployed Render/Vercel backends, use `<backend-url>/api/health` as the canonical health check.
+6. Open `http://localhost:3001` if port 3000 is occupied, or `http://localhost:3000` for the default Next.js port. The API health check is at `http://localhost:4000/api/health`.
 
 The client expects `NEXT_PUBLIC_API_URL=http://localhost:4000/api`. The API uses `CLIENT_ORIGIN=http://localhost:3000,http://localhost:3001` and `PORT=4000` by default. `DATABASE_URL` and `GEMINI_API_KEY` are server-only secrets. `GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`.
 
@@ -113,17 +112,6 @@ Before a release, manually capture each sample with real database and Gemini cre
 AI output is probabilistic. A previous/possible failure mode is interpreting a phrase such as “we might start next month” as a confirmed task deadline. Organiser mitigates this with a conservative prompt, nullable date/owner fields, preservation of relative date wording, validated schemas, retry handling, and editable task details. The prompt cannot guarantee perfect extraction: review important dates and commitments.
 
 Other MVP limitations: single-user with no authentication; no retained binary document storage (only extracted text and file metadata); model dates use the server's date as reference and do not yet support an explicit per-user timezone; no calendar integration; no automated live-DB integration test. The browser warns when the API is unavailable instead of fabricating activity. Configure CORS, secrets, database backups and authentication before public production use.
-
-## Deployment
-
-- Deploy the Next.js client to Vercel with **Root Directory** set to `client` and the Next.js framework preset. The client project configuration is in `client/vercel.json`.
-- Deploy the Express API to Render using the repository `render.yaml` blueprint. Its service root is `server`; the verified API base is `https://ai-organiser-server.onrender.com/api`.
-- Use a hosted Neon PostgreSQL database.
-- Set `DATABASE_URL`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_REQUEST_TIMEOUT_MS`, `PORT`, and `CLIENT_ORIGIN` on the backend.
-- Set Vercel `NEXT_PUBLIC_API_URL` to `https://ai-organiser-server.onrender.com/api` in the Production environment, then redeploy the frontend. Do not use localhost in Vercel production settings.
-- Set Render `CLIENT_ORIGIN` to `https://ai-organiser-tshegofatso2.vercel.app` and any other production Vercel domain you use. Vercel preview domains ending in `.vercel.app` are also accepted.
-- Apply the Prisma migration and seed default categories during deployment setup.
-- Never commit real credentials or `.env` files.
 
 ## Future improvements
 
