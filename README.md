@@ -1,8 +1,32 @@
-# NEXUS
+# Organiser
 
 **Capture information. Understand it. Organise it. Take action.**
 
-NEXUS is a single-person knowledge and action management app. It preserves original notes while turning useful content into linked tasks, decisions and reference information. This repository contains a Next.js client and an Express REST API backed by PostgreSQL/Prisma.
+Organiser is a polished personal knowledge and action management application. It preserves original notes while transforming useful information into summaries, tasks, decisions, references, priorities, and deadline-linked actions.
+
+Built with Next.js, Express, Prisma, Neon PostgreSQL, and Gemini AI, Organiser keeps source traceability intact from captured information to every extracted action.
+
+## Highlights
+
+- Capture pasted text, manual notes, and PDF, TXT, or DOCX documents
+- Extract structured tasks, owners, deadlines, decisions, and references with Gemini
+- Preserve the original source note and supporting text for every extracted task
+- Manage task status, priority, owner, category, and due date
+- Review daily priorities, upcoming deadlines, reminders, insights, and schedules
+- Create, rename, and filter by categories
+- Detect possible duplicate task groups for manual review
+- Work with real database-backed dashboard statistics and no sample activity
+
+## Application areas
+
+| Area | Purpose |
+| --- | --- |
+| Dashboard | Command centre for notes, active tasks, deadlines, recent captures, and daily briefing |
+| Notes | Capture text or upload documents, view summaries, decisions, references, uncertainties, and source content |
+| My Tasks | Central task table with search, status, priority, category filters, editing, and completion controls |
+| AI Insights | Data-derived workload signals and conservative AI priority guidance |
+| My Schedule | Monthly calendar and chronological deadline view |
+| Reminders | Quick access to overdue, today, and upcoming dated tasks |
 
 ## What it does
 
@@ -57,8 +81,8 @@ Requirements: Node.js 20+, npm, a Neon PostgreSQL database, and a Gemini API key
    npm --prefix server run db:seed
    ```
 
-5. Start both apps from the repository root with `npm run dev`, or run `npm run dev` separately in `server` and `client`.
-6. Open `http://localhost:3000`. The API health check is at `http://localhost:4000/api/health`.
+5. Start both apps from the repository root with `npm run dev`, or start `server` and `client` separately.
+6. Open `http://localhost:3001` if port 3000 is occupied, or `http://localhost:3000` for the default Next.js port. The API health check is at `http://localhost:4000/api/health`.
 
 The client expects `NEXT_PUBLIC_API_URL=http://localhost:4000/api`. The API uses `CLIENT_ORIGIN=http://localhost:3000,http://localhost:3001` and `PORT=4000` by default. `DATABASE_URL` and `GEMINI_API_KEY` are server-only secrets. `GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`.
 
@@ -70,7 +94,7 @@ The client expects `NEXT_PUBLIC_API_URL=http://localhost:4000/api`. The API uses
 - `GET/POST /api/categories`, `PATCH/DELETE /api/categories/:id`
 - `GET /api/dashboard/overview`, `GET /api/dashboard/briefing`
 
-## Test and verification
+## Testing
 
 Run `npm test` for API schema validation tests, including null owner/deadline handling, malformed priority rejection, and request validation. The checked-in initial schema is in `server/prisma/migrations/20261218000000_init/`; use `npm --prefix server run db:deploy` to apply it to a new Neon database, then seed defaults. For local schema iteration, use `npm --prefix server run db:migrate -- --name <migration-name>`. Three manual prompt samples are in `samples/`:
 
@@ -84,9 +108,19 @@ Before a release, manually capture each sample with real database and Gemini cre
 
 ## AI behaviour and known limitations
 
-AI output is probabilistic. A previous/possible failure mode is interpreting a phrase such as “we might start next month” as a confirmed task deadline. NEXUS mitigates this with a conservative prompt, nullable date/owner fields, preservation of relative date wording, a validated schema, and editable task details. The prompt cannot guarantee perfect extraction: review important dates and commitments.
+AI output is probabilistic. A previous/possible failure mode is interpreting a phrase such as “we might start next month” as a confirmed task deadline. Organiser mitigates this with a conservative prompt, nullable date/owner fields, preservation of relative date wording, validated schemas, retry handling, and editable task details. The prompt cannot guarantee perfect extraction: review important dates and commitments.
 
 Other MVP limitations: single-user with no authentication; no retained binary document storage (only extracted text and file metadata); model dates use the server's date as reference and do not yet support an explicit per-user timezone; no calendar integration; no automated live-DB integration test. The browser warns when the API is unavailable instead of fabricating activity. Configure CORS, secrets, database backups and authentication before public production use.
+
+## Deployment
+
+- Deploy the Next.js client to Vercel.
+- Deploy the Express API to a persistent Node.js host such as Render or Railway.
+- Use a hosted Neon PostgreSQL database.
+- Set `DATABASE_URL`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_REQUEST_TIMEOUT_MS`, `PORT`, and `CLIENT_ORIGIN` on the backend.
+- Set `NEXT_PUBLIC_API_URL` to the deployed backend API URL on the frontend.
+- Apply the Prisma migration and seed default categories during deployment setup.
+- Never commit real credentials or `.env` files.
 
 ## Future improvements
 
