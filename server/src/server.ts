@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
-import * as helmetModule from 'helmet';
+import helmet from 'helmet';
 import { Prisma } from '@prisma/client';
 import { ZodError } from 'zod';
 import { notesRouter } from './routes/notes.routes.js';
@@ -13,10 +13,8 @@ import { dashboardRouter } from './routes/dashboard.routes.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 
 const app = express();
-const helmet = 'default' in helmetModule
-  ? helmetModule.default
-  : helmetModule.helmet;
-app.use(helmet());
+const helmetMiddleware = (helmet as unknown as () => express.RequestHandler)();
+app.use(helmetMiddleware);
 const allowedOrigins = new Set(
   (process.env.CLIENT_ORIGIN ?? 'http://localhost:3000,http://localhost:3001')
     .split(',')
