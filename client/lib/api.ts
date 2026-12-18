@@ -1,8 +1,22 @@
 import type { Category, Note, NoteSummary, Overview, Task } from '@/types';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
+const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
+const API_URL = configuredApiUrl || (process.env.NODE_ENV === 'development' ? 'http://localhost:4000/api' : '');
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  if (!API_URL) {
+    throw new Error('Organiser API is not configured for this deployment. Set NEXT_PUBLIC_API_URL to your deployed backend URL ending in /api, then redeploy the frontend.');
+  }
+  if (typeof window !== 'undefined' && !['localhost', '127.0.0.1'].includes(window.location.hostname)) {
+    try {
+      const apiHost = new URL(API_URL).hostname;
+      if (['localhost', '127.0.0.1'].includes(apiHost)) {
+        throw new Error('The deployed frontend is pointing to localhost. Set NEXT_PUBLIC_API_URL to your deployed backend URL ending in /api, then redeploy.');
+      }
+    } catch (error) {
+      if (error instanceof Error && error.message.startsWith('The deployed frontend')) throw error;
+    }
+  }
   let response: Response;
   try { response = await fetch(`${API_URL}${path}`, { ...options, headers: { ...(options?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }), ...options?.headers }, cache: 'no-store' }); }
   catch { throw new Error('Can’t reach the Organiser API. Start the server and check NEXT_PUBLIC_API_URL.'); }

@@ -21,9 +21,11 @@ const allowedOrigins = new Set(
     .map((origin) => origin.trim())
     .filter(Boolean),
 );
+const isAllowedOrigin = (origin: string) => allowedOrigins.has(origin)
+  || /^https:\/\/[a-z0-9.-]+\.vercel\.app$/i.test(origin);
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.has(origin)) {
+    if (!origin || isAllowedOrigin(origin)) {
       callback(null, true);
       return;
     }

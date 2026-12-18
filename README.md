@@ -118,7 +118,8 @@ Other MVP limitations: single-user with no authentication; no retained binary do
 - Deploy the Express API to a persistent Node.js host such as Render or Railway.
 - Use a hosted Neon PostgreSQL database.
 - Set `DATABASE_URL`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_REQUEST_TIMEOUT_MS`, `PORT`, and `CLIENT_ORIGIN` on the backend.
-- Set `NEXT_PUBLIC_API_URL` to the deployed backend API URL on the frontend.
+- Set Vercel `NEXT_PUBLIC_API_URL` to the deployed Render backend URL ending in `/api` (for example, `https://your-organiser-api.onrender.com/api`), then redeploy the frontend. Do not use localhost in Vercel production settings.
+- Set Render `CLIENT_ORIGIN` to the exact production Vercel domain. Vercel preview domains ending in `.vercel.app` are also accepted.
 - Apply the Prisma migration and seed default categories during deployment setup.
 - Never commit real credentials or `.env` files.
 
