@@ -31,7 +31,15 @@ app.use(cors({
   },
 }));
 app.use(express.json({ limit: '1mb' }));
-app.get('/api/health', (_req, res) => res.json({ status: 'ok', service: 'nexus-api' }));
+const healthResponse = (_req: express.Request, res: express.Response) => res.json({
+  status: 'ok',
+  service: 'organiser-api',
+  endpoints: ['/api/health', '/api/notes', '/api/tasks', '/api/categories', '/api/dashboard'],
+});
+app.get('/', healthResponse);
+app.get('/health', healthResponse);
+app.get('/api', healthResponse);
+app.get('/api/health', healthResponse);
 app.use('/api/notes', notesRouter);
 app.use('/api/tasks', tasksRouter);
 app.use('/api/categories', categoriesRouter);

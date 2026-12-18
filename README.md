@@ -82,7 +82,7 @@ Requirements: Node.js 20+, npm, a Neon PostgreSQL database, and a Gemini API key
    ```
 
 5. Start both apps from the repository root with `npm run dev`, or start `server` and `client` separately.
-6. Open `http://localhost:3001` if port 3000 is occupied, or `http://localhost:3000` for the default Next.js port. The API health check is at `http://localhost:4000/api/health`.
+6. Open `http://localhost:3001` if port 3000 is occupied, or `http://localhost:3000` for the default Next.js port. The API health check is at `http://localhost:4000/api/health`. On deployed Render/Vercel backends, use `<backend-url>/api/health` as the canonical health check.
 
 The client expects `NEXT_PUBLIC_API_URL=http://localhost:4000/api`. The API uses `CLIENT_ORIGIN=http://localhost:3000,http://localhost:3001` and `PORT=4000` by default. `DATABASE_URL` and `GEMINI_API_KEY` are server-only secrets. `GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`.
 
