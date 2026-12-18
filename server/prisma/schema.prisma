@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SourceType {
+  PASTED
+  MANUAL
+  UPLOAD
+}
+
+enum ProcessingStatus {
+  PENDING
+  PROCESSED
+  FAILED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  COMPLETED
+}
+
+model Note {
+  id               String            @id @default(cuid())
+  title            String
+  originalContent  String            @db.Text
+  summary          String?           @db.Text
+  sourceType       SourceType        @default(PASTED)
+  processingStatus ProcessingStatus  @default(PENDING)
+  categoryId       String?
+  category         Category?         @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  tasks            TaskSource[]
+  decisions        Decision[]
+  references       ReferenceInfo[]
+  uncertainties    Uncertainty[]
+  document         Document?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([createdAt])
+  @@index([categoryId])
+}
+
+model Task {
+  id            String       @id @default(cuid())
+  title         String
+  description   String?      @db.Text
+  owner         String?
+  dueDate       DateTime?
+  dueDateText   String?
+  priority      Priority     @default(MEDIUM)
+  priorityReason String?     @db.Text
+  status        TaskStatus   @default(TODO)
+  categoryId    String?
+  category      Category?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  sources       TaskSource[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([dueDate])
+  @@index([status, priority])
+}
+
+model TaskSource {
+  id             String   @id @default(cuid())
+  taskId         String
+  noteId         String
+  supportingText String   @db.Text
+  task           Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  note           Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+
+  @@unique([taskId, noteId])
+  @@index([noteId])
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  isCustom  Boolean  @default(false)
+  notes     Note[]
+  tasks     Task[]
+  createdAt DateTime @default(now())
+}
+
+model Decision {
+  id          String   @id @default(cuid())
+  noteId      String
+  description String   @db.Text
+  note        Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+model ReferenceInfo {
+  id          String   @id @default(cuid())
+  noteId      String
+  description String   @db.Text
+  note        Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+model Uncertainty {
+  id          String   @id @default(cuid())
+  noteId      String
+  description String   @db.Text
+  note        Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+model Document {
+  id               String           @id @default(cuid())
+  noteId           String           @unique
+  filename         String
+  mimeType         String
+  sizeBytes        Int
+  processingStatus ProcessingStatus @default(PENDING)
+  note             Note             @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  createdAt        DateTime         @default(now())
+}

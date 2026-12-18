@@ -1,0 +1,47 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { Prisma } from '@prisma/client';
+import { ZodError } from 'zod';
+import { notesRouter } from './routes/notes.routes.js';
+import { tasksRouter } from './routes/tasks.routes.js';
+import { categoriesRouter } from './routes/categories.routes.js';
+import { dashboardRouter } from './routes/dashboard.routes.js';
+import { errorHandler, notFound } from './middleware/errors.js';
+
+const app = express();
+app.use(helmet());
+const allowedOrigins = new Set(
+  (process.env.CLIENT_ORIGIN ?? 'http://localhost:3000,http://localhost:3001')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+);
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.has(origin)) {
+      callback(null, true);
+      return;
+    }
+    callback(new Error('Origin not allowed by CORS'));
+  },
+}));
+app.use(express.json({ limit: '1mb' }));
+app.get('/api/health', (_req, res) => res.json({ status: 'ok', service: 'nexus-api' }));
+app.use('/api/notes', notesRouter);
+app.use('/api/tasks', tasksRouter);
+app.use('/api/categories', categoriesRouter);
+app.use('/api/dashboard', dashboardRouter);
+app.use(notFound);
+app.use((error: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (error instanceof ZodError) { res.status(400).json({ error: 'Validation failed.', details: error.flatten() }); return; }
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    if (error.code === 'P2002') { res.status(409).json({ error: 'That value already exists.' }); return; }
+    if (error.code === 'P2025') { res.status(404).json({ error: 'The requested record was not found.' }); return; }
+  }
+  errorHandler(error, req, res, next);
+});
+
+const port = Number(process.env.PORT) || 4000;
+app.listen(port, () => console.log(`NEXUS API listening on http://localhost:${port}`));
