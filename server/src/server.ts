@@ -1,4 +1,6 @@
 import 'dotenv/config';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import * as helmetModule from 'helmet';
@@ -46,5 +48,11 @@ app.use((error: unknown, req: express.Request, res: express.Response, next: expr
   errorHandler(error, req, res, next);
 });
 
-const port = Number(process.env.PORT) || 4000;
-app.listen(port, () => console.log(`NEXUS API listening on http://localhost:${port}`));
+export default app;
+
+const currentFile = fileURLToPath(import.meta.url);
+const entryFile = process.argv[1] ? path.resolve(process.argv[1]) : '';
+if (entryFile === path.resolve(currentFile)) {
+  const port = Number(process.env.PORT) || 4000;
+  app.listen(port, () => console.log(`ORGANISER API listening on http://localhost:${port}`));
+}
