@@ -1,7 +1,9 @@
 import type { Category, Note, NoteSummary, Overview, Task } from '@/types';
 
-const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
-const API_URL = configuredApiUrl || (process.env.NODE_ENV === 'development' ? 'http://localhost:4000/api' : '');
+const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, '');
+const API_URL = configuredApiUrl
+  ? (/\/api$/i.test(configuredApiUrl) ? configuredApiUrl : `${configuredApiUrl}/api`)
+  : (process.env.NODE_ENV === 'development' ? 'http://localhost:4000/api' : '');
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   if (!API_URL) {
