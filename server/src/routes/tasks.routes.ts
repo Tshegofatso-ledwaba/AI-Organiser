@@ -24,8 +24,9 @@ tasksRouter.get('/', async (req, res) => {
 tasksRouter.post('/', async (req, res) => {
   const input = taskInputSchema.parse(req.body);
   if (!input.title) { res.status(400).json({ error: 'Task title is required.' }); return; }
+  const title = input.title;
   const task = await withDatabaseRetry(() => prisma.task.create({ data: {
-    title: input.title, description: input.description ?? null, owner: input.owner ?? null,
+    title, description: input.description ?? null, owner: input.owner ?? null,
     dueDate: input.dueDate ? new Date(input.dueDate) : null, priority: input.priority ?? 'MEDIUM',
     priorityReason: input.priorityReason ?? null, status: input.status ?? 'TODO', categoryId: input.categoryId ?? null,
   }, include: taskInclude }));
