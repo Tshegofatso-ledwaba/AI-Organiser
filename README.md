@@ -114,12 +114,12 @@ Other MVP limitations: single-user with no authentication; no retained binary do
 
 ## Deployment
 
-- Deploy the Next.js client to Vercel.
-- Deploy the Express API to a persistent Node.js host such as Render or Railway.
+- Deploy the Next.js client to Vercel with **Root Directory** set to `client` and the Next.js framework preset. The client project configuration is in `client/vercel.json`.
+- Deploy the Express API to Render using the repository `render.yaml` blueprint. Its service root is `server`; the verified API base is `https://ai-organiser-server.onrender.com/api`.
 - Use a hosted Neon PostgreSQL database.
 - Set `DATABASE_URL`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_REQUEST_TIMEOUT_MS`, `PORT`, and `CLIENT_ORIGIN` on the backend.
-- Set Vercel `NEXT_PUBLIC_API_URL` to the deployed Render backend URL ending in `/api` (for example, `https://your-organiser-api.onrender.com/api`), then redeploy the frontend. Do not use localhost in Vercel production settings.
-- Set Render `CLIENT_ORIGIN` to the exact production Vercel domain. Vercel preview domains ending in `.vercel.app` are also accepted.
+- Set Vercel `NEXT_PUBLIC_API_URL` to `https://ai-organiser-server.onrender.com/api` in the Production environment, then redeploy the frontend. Do not use localhost in Vercel production settings.
+- Set Render `CLIENT_ORIGIN` to `https://ai-organiser-tshegofatso2.vercel.app` and any other production Vercel domain you use. Vercel preview domains ending in `.vercel.app` are also accepted.
 - Apply the Prisma migration and seed default categories during deployment setup.
 - Never commit real credentials or `.env` files.
 
