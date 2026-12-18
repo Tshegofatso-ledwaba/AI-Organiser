@@ -34,6 +34,5 @@ export const api = {
   categories: () => request<Category[]>('/categories'),
   createCategory: (name: string) => request<Category>('/categories', { method: 'POST', body: JSON.stringify({ name }) }),
   updateCategory: (id: string, name: string) => request<Category>(`/categories/${id}`, { method: 'PATCH', body: JSON.stringify({ name }) }),
-  updateCategory: (id: string, name: string) => request<Category>(`/categories/${id}`, { method: 'PATCH', body: JSON.stringify({ name }) }),
   deleteCategory: (id: string) => request<void>(`/categories/${id}`, { method: 'DELETE' }),
 };
