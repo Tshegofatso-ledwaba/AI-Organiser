@@ -131,6 +131,3 @@ Other MVP limitations: single-user with no authentication; no retained binary do
 - Add pagination and richer date filters.
 - Add user-approved duplicate detection and an optional AI daily briefing.
 
-## Development notes
-
-AI-assisted development should be disclosed in the assignment submission. Review generated code, test model edge cases and be prepared to explain the data model, API boundaries, validation and trade-offs in an interview. No credentials or sample user records are committed.
