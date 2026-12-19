@@ -1,124 +1,394 @@
-# Organiser
+✨ Organiser
 
-**Capture information. Understand it. Organise it. Take action.**
+Capture information. Understand it. Organise it. Take action.
 
-Organiser is a polished personal knowledge and action management application. It preserves original notes while transforming useful information into summaries, tasks, decisions, references, priorities, and deadline-linked actions.
+An AI-powered personal notes and information organisation application.
 
-Built with Next.js, Express, Prisma, Neon PostgreSQL, and Gemini AI, Organiser keeps source traceability intact from captured information to every extracted action.
+Organiser transforms unstructured information into organised, useful and actionable information. Users can capture notes, meeting discussions and documents, then use artificial intelligence to generate summaries, identify action items, extract decisions and organise important references.
 
-**Live application:** [Open Organiser](https://ai-organiser-phi.vercel.app/)
+The application preserves original information and connects extracted tasks to their source, allowing users to review the context behind every action.
 
-## Highlights
+<p align="center">
+  <a href="https://ai-organiser-phi.vercel.app/"><strong>🚀 Open Live Application</strong></a>
+  &nbsp; | &nbsp;
+  <a href="https://github.com/Tshegofatso-ledwaba/AI-Organiser"><strong>💻 View Source Code</strong></a>
+</p>
 
-- Capture pasted text, manual notes, and PDF, TXT, or DOCX documents
-- Extract structured tasks, owners, deadlines, decisions, and references with Gemini
-- Preserve the original source note and supporting text for every extracted task
-- Manage task status, priority, owner, category, and due date
-- Review daily priorities, upcoming deadlines, reminders, insights, and schedules
-- Create, rename, and filter by categories
-- Detect possible duplicate task groups for manual review
-- Work with real database-backed dashboard statistics and no sample activity
+⸻
 
-## Application areas
+🛠️ Built With
 
-| Area | Purpose |
-| --- | --- |
-| Dashboard | Command centre for notes, active tasks, deadlines, recent captures, and daily briefing |
-| Notes | Capture text or upload documents, view summaries, decisions, references, uncertainties, and source content |
-| My Tasks | Central task table with search, status, priority, category filters, editing, and completion controls |
-| AI Insights | Data-derived workload signals and conservative AI priority guidance |
-| My Schedule | Monthly calendar and chronological deadline view |
-| Reminders | Quick access to overdue, today, and upcoming dated tasks |
+⸻
 
-## What it does
+📌 Table of Contents
 
-- Capture pasted text, manual notes, and PDF/TXT/DOCX documents.
-- Ask Gemini to summarise notes and identify supported actions, owners, deadlines, decisions, references and uncertainties.
-- Validate AI output with Zod before persisting it; missing owners and dates remain null.
-- Keep each extracted task linked to its source note and supporting sentence.
-- Manage tasks, priorities, statuses, categories and source notes in one place.
-- Show a dashboard, data-derived daily briefing, task insights and a deadline timeline.
+* Features
+* Application Overview
+* Technology Stack
+* Technical Decisions and Rationale
+* How It Works
+* Database and Source Traceability
+* How AI Was Used During Development
+* AI Error and How It Was Addressed
+* Testing
+* API Overview
+* How to Run the Application
+* Known Limitations
+* Future Improvements
 
-## Technology and architecture
+⸻
 
-- **Client:** Next.js 15, React 19, TypeScript, Tailwind CSS and Lucide React.
-- **API:** Express 5, Node.js, TypeScript, Zod, Helmet and Multer.
-- **Data:** PostgreSQL on Neon, accessed through Prisma ORM.
-- **AI:** Gemini 3.5 Flash Lite via Google's `@google/genai` Node SDK. The service is isolated in `server/src/services/ai.service.ts`; an environment variable can select a compatible Gemini model. Flash Lite is a cost/latency-conscious choice for extraction and JSON-formatted responses. The service still applies application-side Zod validation; model JSON mode is not treated as a trust boundary.
+🚀 Features
 
-### Information flow
+📝 Information Capture
 
-`Browser → Express validation → note saved → Gemini analysis → Zod parse → Prisma persistence → linked tasks / decisions / references → dashboard queries`
+* Capture information by pasting text or creating manual notes.
+* Upload PDF, TXT and DOCX documents.
+* Preserve original note content.
+* Analyse captured information using Gemini AI.
 
-A note's original content is kept separately from its generated summary. `TaskSource` stores the note relation and exact supporting text. Decisions, references and uncertainty flags are stored separately. Re-analysis replaces that note's previous extracted records transactionally; a task shared by other notes is retained. Uploaded files are parsed in memory and their extracted text plus metadata are stored; the binary itself is not retained in this MVP.
+🤖 AI-Powered Information Extraction
 
-### Database relationships
+* Generate concise summaries.
+* Identify action items supported by the original information.
+* Extract task owners and deadlines when explicitly provided.
+* Identify decisions and reference information.
+* Recognise uncertain information instead of treating it as confirmed.
+* Retain supporting source text for extracted tasks.
 
-- `Note` belongs to an optional `Category` and has decisions, references, optional document metadata and task-source links.
-- `Task` belongs to an optional category and may have one or more `TaskSource` rows.
-- `TaskSource` joins a task to a note and stores the source excerpt; deleting the source note cascades its source link.
-- `Decision`, `ReferenceInfo`, `Uncertainty` and `Document` belong to a note and cascade when that note is deleted.
-- Default categories are seeded separately; categories/tasks/notes use nullable category relations so deleting a custom category does not orphan records.
+✅ Task Management
 
-## Local setup
+* Manage extracted tasks in one central location.
+* Update task status, priority, owner, category and due date.
+* Review overdue, current and upcoming tasks.
+* Keep tasks connected to their original source notes.
 
-Requirements: Node.js 20+, npm, a Neon PostgreSQL database, and a Gemini API key for AI analysis.
+🗂️ Organisation and Review
 
-1. Install root scripts and app dependencies:
+* Organise notes and tasks using categories.
+* Create, rename and filter categories.
+* Search and review captured information.
+* Review decisions, references and uncertainties.
+* Identify possible duplicate task groups for manual review.
 
-   ```powershell
-   npm install
-   npm install --prefix server
-   npm install --prefix client
-   ```
+📊 Dashboard and Insights
 
-2. Copy `server/.env.example` to `server/.env`; set `DATABASE_URL`, `GEMINI_API_KEY`, and optionally `GEMINI_MODEL`. Use the Neon connection string with SSL enabled. Keep credentials private.
-3. Copy `client/.env.example` to `client/.env.local`.
-4. Generate the Prisma client and apply a local development migration:
+* View notes, active tasks and deadlines.
+* Review recent captures and daily briefing information.
+* View workload signals and AI-assisted priority guidance.
+* Access reminders and chronological deadline information.
 
-   ```powershell
-   npm --prefix server run db:generate
-   npm --prefix server run db:migrate -- --name init
-   npm --prefix server run db:seed
-   ```
+⸻
 
-5. Start both apps from the repository root with `npm run dev`, or start `server` and `client` separately.
-6. Open `http://localhost:3001` if port 3000 is occupied, or `http://localhost:3000` for the default Next.js port. The API health check is at `http://localhost:4000/api/health`.
+🖥️ Application Overview
 
-The client expects `NEXT_PUBLIC_API_URL=http://localhost:4000/api`. The API uses `CLIENT_ORIGIN=http://localhost:3000,http://localhost:3001` and `PORT=4000` by default. `DATABASE_URL` and `GEMINI_API_KEY` are server-only secrets. `GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`.
+Application Area	Purpose
+📊 Dashboard	Overview of notes, active tasks, deadlines and recent activity.
+📝 Notes	Capture information, upload documents and review summaries, decisions, references and original content.
+✅ My Tasks	Search, filter, update and manage extracted tasks.
+🧠 AI Insights	View data-derived workload information and AI-assisted priority guidance.
+📅 My Schedule	View dated tasks and deadlines in calendar and chronological formats.
+🔔 Reminders	Review overdue, due-today and upcoming dated tasks.
 
-## API overview
+⸻
 
-- `GET/POST /api/notes`, `GET/PATCH/DELETE /api/notes/:id`
-- `POST /api/notes/:id/analyse`, `POST /api/notes/upload`
-- `GET/POST /api/tasks`, `GET/PATCH/DELETE /api/tasks/:id`
-- `GET/POST /api/categories`, `PATCH/DELETE /api/categories/:id`
-- `GET /api/dashboard/overview`, `GET /api/dashboard/briefing`
+💻 Technology Stack
 
-## Testing
+Layer	Technologies
+Frontend	Next.js 15, React 19, TypeScript
+Styling	Tailwind CSS
+Icons	Lucide React
+Backend	Node.js, Express 5, TypeScript
+Validation	Zod
+Security and Uploads	Helmet, Multer
+Database	PostgreSQL on Neon
+ORM	Prisma
+AI Integration	Gemini 3.5 Flash Lite
+AI SDK	Google’s @google/genai
+Deployment	Vercel (frontend), Render (backend)
 
-Run `npm test` for API schema validation tests, including null owner/deadline handling, malformed priority rejection, and request validation. The checked-in initial schema is in `server/prisma/migrations/20261218000000_init/`; use `npm --prefix server run db:deploy` to apply it to a new Neon database, then seed defaults. For local schema iteration, use `npm --prefix server run db:migrate -- --name <migration-name>`. Three manual prompt samples are in `samples/`:
+⸻
 
-| Sample | Intended behaviour |
-| --- | --- |
-| `meeting-notes.txt` | Extract proposal, budget and design actions; assign John/Sarah only where explicitly named; retain the PostgreSQL decision. |
-| `messy-notes.txt` | Treat uncertain supplier contact cautiously; do not invent dates/owners; keep PDF as a reference. |
-| `ambiguous-notes.txt` | Do not convert a possible start next month or an unconfirmed budget into a deadline/decision. |
+🏗️ Technical Decisions and Rationale
 
-Before a release, manually capture each sample with real database and Gemini credentials; open the source note; verify excerpts, status changes, dashboard counts and the source-note link. Live Neon persistence, Gemini analysis, CORS, browser workflows and database seeding have been verified in this workspace. Automated tests and TypeScript/build verification should still be rerun after dependency changes.
+Frontend and Backend Separation
 
-## AI behaviour and known limitations
+Next.js and React handle the user interface, while a separate Express backend manages API requests, application logic, database operations and AI integration.
 
-AI output is probabilistic. A previous/possible failure mode is interpreting a phrase such as “we might start next month” as a confirmed task deadline. Organiser mitigates this with a conservative prompt, nullable date/owner fields, preservation of relative date wording, validated schemas, retry handling, and editable task details. The prompt cannot guarantee perfect extraction: review important dates and commitments.
+This separation keeps responsibilities organised and makes the application easier to maintain.
 
-Other MVP limitations: single-user with no authentication; no retained binary document storage (only extracted text and file metadata); model dates use the server's date as reference and do not yet support an explicit per-user timezone; no calendar integration; no automated live-DB integration test. The browser warns when the API is unavailable instead of fabricating activity. Configure CORS, secrets, database backups and authentication before public production use.
+Database and ORM
 
-## Future improvements
+PostgreSQL stores notes, tasks, categories and extracted information.
 
-- Add sign-in and per-user data isolation before hosting for multiple people.
-- Add database-backed integration tests and browser end-to-end tests.
-- Add retained document storage and richer upload progress.
-- Add explicit timezone settings and review UI for ambiguous date wording.
-- Add pagination and richer date filters.
-- Add user-approved duplicate detection and an optional AI daily briefing.
+Neon provides the hosted database, while Prisma ORM handles database queries and relationships.
+
+AI Integration
+
+Gemini AI analyses captured information and returns structured results.
+
+The AI service is separated from the rest of the backend in:
+
+server/src/services/ai.service.ts
+
+Gemini is used for information extraction and JSON-formatted responses. Model-generated JSON is not automatically trusted; the application validates responses using Zod before persisting information.
+
+Data Validation
+
+Zod validates AI-generated information and API request data.
+
+Missing owners and deadlines are allowed to remain null. This helps prevent the application from inventing information that was not provided in the original note.
+
+Source Traceability
+
+Extracted tasks retain a relationship with their original notes through TaskSource records.
+
+Supporting source text is stored so users can review the context behind an extracted action rather than relying only on the AI-generated result.
+
+⸻
+
+🔄 How It Works
+
+1. The user captures a note or uploads a supported document.
+2. The application extracts text from the document where applicable.
+3. The original information is stored as a note.
+4. The note is analysed using Gemini AI.
+5. Gemini returns structured information, including a summary and relevant extracted items.
+6. Zod validates the returned information.
+7. Validated information is persisted using Prisma and PostgreSQL.
+8. Extracted tasks, decisions and references become available in the relevant application sections.
+9. Users can review and manage the information while retaining access to the original source.
+
+Information flow:
+
+Browser → Express API → Note storage → Gemini analysis → Zod validation → Prisma → Neon PostgreSQL → Application views
+
+⸻
+
+🗄️ Database and Source Traceability
+
+The database maintains relationships between notes and extracted information.
+
+* A note can belong to an optional category.
+* A note can contain decisions, references, uncertainties and document metadata.
+* A task can belong to an optional category.
+* A task can have one or more TaskSource records.
+* TaskSource connects tasks to their original notes and stores supporting excerpts.
+* Deleting a source note removes its associated extracted records and source links according to the configured database relationships.
+* Categories use nullable relationships so deleting a custom category does not orphan associated notes or tasks.
+
+Document handling: Uploaded document binaries are processed in memory. Their extracted text and relevant metadata are stored, but the original binary files are not retained in this MVP.
+
+⸻
+
+🤝 How AI Was Used During Development
+
+AI was used as a development assistant throughout the building of Organiser.
+
+An AI coding agent supported the implementation process, exploration of technical approaches, code generation and refinement, troubleshooting and improvement of existing functionality.
+
+The development process involved providing the coding agent with the project requirements, agreed application scope and technical direction. The agent assisted with implementing frontend components, backend functionality, API integration, database operations and debugging issues across the application.
+
+AI assistance was particularly useful when working through technical challenges involving frontend-to-backend communication, database integration, environment configuration and deployment.
+
+The coding agent’s suggestions were reviewed against the intended application behaviour. Changes were tested rather than automatically accepted, and problems were investigated and resolved during development.
+
+The development process involved working iteratively with the coding agent: defining requirements, implementing functionality, reviewing results, identifying problems and refining the application.
+
+Gemini AI was separately integrated into Organiser as the application’s information extraction service.
+
+This experience demonstrated how AI can support software development while highlighting the importance of developer oversight, understanding generated code, testing and validating results.
+
+⸻
+
+🧪 AI Error and How It Was Addressed
+
+One important challenge with AI-powered information extraction is interpreting uncertain or informal language correctly.
+
+For example, a note might contain:
+
+“We might start next month.”
+
+This statement expresses a possibility, not a confirmed commitment or deadline. An AI model could incorrectly interpret it as a definite action with a due date.
+
+The application addresses this through:
+
+* Conservative extraction instructions.
+* Nullable owner and deadline fields.
+* Application-side Zod validation.
+* Preservation of the original source note.
+* User review and editing of extracted task details.
+
+The application does not treat model JSON mode as a guarantee of correctness. Generated information must pass validation before it is stored.
+
+This reduces the risk of unsupported information being presented as confirmed, although AI-generated results still require human review, particularly when dates, responsibilities or commitments are ambiguous.
+
+⸻
+
+🧾 Testing
+
+Testing was carried out using different types of notes to examine how the application handles clear instructions, informal information and ambiguous statements.
+
+Three sample note sets are included in the samples/ directory.
+
+Sample	Testing Focus	Expected Behaviour
+meeting-notes.txt	Structured meeting information	Extract supported actions, identify explicitly named owners and retain recorded decisions.
+messy-notes.txt	Informal and unstructured information	Interpret useful information cautiously without inventing owners or deadlines.
+ambiguous-notes.txt	Uncertain statements	Avoid treating possible dates or unconfirmed budgets as established commitments.
+
+Automated Testing
+
+The project includes API schema and request validation tests.
+
+Run the automated tests:
+
+npm test
+
+The tests cover:
+
+* Handling missing task owners and deadlines.
+* Rejecting malformed priority values.
+* Validating API request data.
+
+Manual Testing
+
+Manual testing includes checking the following workflows:
+
+* Capturing and saving notes.
+* Uploading supported document formats.
+* Analysing notes using Gemini.
+* Comparing extracted information against original source content.
+* Checking task owners and deadlines.
+* Reviewing supporting source excerpts.
+* Updating task details and statuses.
+* Confirming that dashboard information reflects saved database records.
+* Checking persistence after refreshing the application.
+
+The sample files provide repeatable inputs for checking how different types of information are interpreted.
+
+⸻
+
+🔌 API Overview
+
+The backend exposes REST API endpoints for the main application functionality.
+
+Method	Endpoint	Purpose
+GET	/api/notes	Retrieve notes.
+POST	/api/notes	Create a note.
+GET	/api/notes/:id	Retrieve a specific note.
+PATCH	/api/notes/:id	Update a note.
+DELETE	/api/notes/:id	Delete a note.
+POST	/api/notes/:id/analyse	Analyse a note using AI.
+POST	/api/notes/upload	Upload and process a document.
+GET	/api/tasks	Retrieve tasks.
+POST	/api/tasks	Create a task.
+GET	/api/tasks/:id	Retrieve a specific task.
+PATCH	/api/tasks/:id	Update a task.
+DELETE	/api/tasks/:id	Delete a task.
+GET/POST	/api/categories	Retrieve and create categories.
+PATCH/DELETE	/api/categories/:id	Update or delete a category.
+GET	/api/dashboard/overview	Retrieve dashboard information.
+GET	/api/dashboard/briefing	Retrieve daily briefing information.
+
+⸻
+
+🖥️ How to Run the Application
+
+Requirements
+
+* Node.js 20 or later
+* npm
+* A Neon PostgreSQL database
+* A Gemini API key for AI analysis
+
+1. Clone the Repository
+
+git clone https://github.com/Tshegofatso-ledwaba/AI-Organiser.git
+cd AI-Organiser
+
+2. Install Dependencies
+
+npm install
+npm install --prefix server
+npm install --prefix client
+
+3. Configure Environment Variables
+
+Copy server/.env.example to server/.env.
+
+Configure:
+
+DATABASE_URL=your_neon_database_connection_string
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.5-flash-lite
+PORT=4000
+CLIENT_ORIGIN=http://localhost:3000,http://localhost:3001
+
+Copy client/.env.example to client/.env.local.
+
+Configure:
+
+NEXT_PUBLIC_API_URL=http://localhost:4000/api
+
+Keep database credentials and API keys private. Never commit actual environment files or secrets to the repository.
+
+4. Generate the Prisma Client
+
+npm --prefix server run db:generate
+
+5. Apply Database Migrations
+
+npm --prefix server run db:deploy
+
+6. Seed Default Categories
+
+npm --prefix server run db:seed
+
+7. Start the Application
+
+From the repository root:
+
+npm run dev
+
+Alternatively, start the frontend and backend separately using their respective development scripts.
+
+Frontend: http://localhost:3000
+
+If port 3000 is occupied, it may run at http://localhost:3001.
+
+Backend: http://localhost:4000
+
+API health endpoint: http://localhost:4000/api/health
+
+⸻
+
+⚠️ Known Limitations
+
+Organiser is an MVP, and some functionality can be improved further.
+
+* The application is designed for a single user and does not currently include authentication.
+* Uploaded document binaries are not permanently stored; only extracted text and metadata are retained.
+* AI-generated information may require manual review, particularly when source information is ambiguous.
+* Date interpretation currently uses the server’s date as its reference and does not support an explicit per-user time zone.
+* There is no external calendar integration.
+* Automated live-database integration tests and browser end-to-end tests are not yet included.
+
+Before wider production use, authentication, user-specific data isolation, database backups and production security configuration would need to be addressed.
+
+⸻
+
+🔮 Future Improvements
+
+Potential improvements include:
+
+* Adding authentication and user-specific data isolation.
+* Introducing database-backed integration tests and browser end-to-end tests.
+* Supporting permanent document storage.
+* Adding configurable time-zone settings.
+* Improving the handling and review of ambiguous dates and commitments.
+* Introducing pagination and richer search and date filters.
+* Improving duplicate detection with user-controlled review and confirmation.
+* Further improving daily briefing and task insights.
+
+⸻
 
